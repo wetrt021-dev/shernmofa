@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>بوابة الفرز والمفاضلة الطبية</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #1a0033, #000);
+      color: #e0d6ff;
+      font-size: 18px;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #caa9ff;
+      text-shadow: 0 0 10px #b38aff;
+    }
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background-color: rgba(20, 0, 40, 0.8);
+      border-radius: 15px;
+      box-shadow: 0 0 20px #b38aff;
+      padding: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      background-color: rgba(0,0,0,0.4);
+    }
+    th, td {
+      border: 1px solid #b38aff;
+      padding: 10px;
+      text-align: center;
+      color: #fff;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+      background-color: #2a2a2a;
+      color: #fff;
+      border: 1px solid #b38aff;
+      border-radius: 5px;
+    }
+    .button {
+      background: linear-gradient(45deg, #b38aff, #6e3fff);
+      color: #fff;
+      padding: 18px 40px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #b38aff;
+      margin: 15px auto;
+      display: block;
+      width: fit-content;
+    }
+    .results, .match-section {
+      border: 2px solid #b38aff;
+      padding: 20px;
+      background-color: rgba(0,0,0,0.6);
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔮 بوابة الفرز والمفاضلة الطبية</h1>
+    <table>
+      <tr><th>الاسم الكامل</th><td><input type="text" id="name"></td></tr>
+      <tr><th>الجامعة</th><td><input type="text" id="university"></td></tr>
+      <tr><th>الرقم الامتحاني</th><td><input type="text" id="examId"></td></tr>
+    </table>
+    <h2>الفصل الأول</h2>
+    <table>
+      <tr><th>المادة</th><th>الدرجة</th></tr>
+      <tr><td>بيولوجيا الخلية</td><td><input type="number" id="bio1"></td></tr>
+      <tr><td>تاريخ الطب</td><td><input type="number" id="history"></td></tr>
+      <tr><td>اللغة الإنجليزية 1</td><td><input type="number" id="eng1"></td></tr>
+      <tr><td>الفيزياء</td><td><input type="number" id="physics"></td></tr>
+      <tr><td>الكيمياء</td><td><input type="number" id="chemistry"></td></tr>
+    </table>
+    <h2>الفصل الثاني</h2>
+    <table>
+      <tr><th>المادة</th><th>الدرجة</th></tr>
+      <tr><td>التشريح العام</td><td><input type="number" id="anatomy"></td></tr>
+      <tr><td>الوراثة الطبية</td><td><input type="number" id="genetics"></td></tr>
+      <tr><td>اللغة الإنجليزية 2</td><td><input type="number" id="eng2"></td></tr>
+      <tr><td>الفيزيولوجيا الطبية</td><td><input type="number" id="physiology"></td></tr>
+      <tr><td>الإحصاء الطبي</td><td><input type="number" id="statistics"></td></tr>
+    </table>
+    <h2>معدل البكالوريا (من 2400)</h2>
+    <input type="number" id="bac" placeholder="مثال: 1800">
+    <br><br>
+    <button class="button" onclick="calculate()">✨ عرض النتائج</button>
+    <button class="button" onclick="window.print()">🖨️ طباعة النتائج</button>
+    <div class="results" id="output" style="display:none;"></div>
+    <button class="button" id="matchBtn" style="display:none;" onclick="showMatch()">🔍 عرض نتيجة المفاضلة</button>
+    <div class="match-section" id="matchSection" style="display:none;">
+      <h2>اختر 5 رغبات حسب ترتيبك</h2>
+      <table>
+        <tr><th>الرغبة</th><th>الاختيار</th></tr>
+        <tr><td>الرغبة الأولى</td><td><select id="r1"></select></td></tr>
+        <tr><td>الرغبة الثانية</td><td><select id="r2"></select></td></tr>
+        <tr><td>الرغبة الثالثة</td><td><select id="r3"></select></td></tr>
+        <tr><td>الرغبة الرابعة</td><td><select id="r4"></select></td></tr>
+        <tr><td>الرغبة الخامسة</td><td><select id="r5"></select></td></tr>
+      </table>
+      <button class="button" onclick="match()">🎯 عرض نتيجة المفاضلة</button>
+      <div class="results" id="matchOutput" style="display:none;"></div>
+    </div>
+  </div>
+  <script>
+    function toArabicWords(n) {
+      const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+      const tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+      if (n === 0) return "صفر";
+      if (n < 10) return ones[n];
+      if (n < 100) {
+        const o = n % 10;
+        const t = Math.floor(n / 10);
+        return o === 0 ? tens[t] : `${ones[o]} و${tens[t]}`;
+      }
+      return n.toString();
+    }
+    function getStatus(score) {
+      return score >= 60 ? "ناجح" : "راسب";
+    }
+    function calculate() {
+      const name = document.getElementById('name').value;
+      const university = document.getElementById('university').value;
+      const examId = document.getElementById('examId').value;
+      const subjects = {
+        "الفصل الأول": {
+          "بيولوجيا الخلية": +document.getElementById('bio1').value,
+          "تاريخ الطب": +document.getElementById('history').value,
+          "اللغة الإنجليزية 1": +document.getElementById('eng1').value,
+          "الفيزياء": +document.getElementById('physics').value,
+          "الكيمياء": +document.getElementById('chemistry').value
+        },
+        "الفصل الثاني": {
+          "التشريح العام": +document.getElementById('anatomy').value,
+          "الوراثة الطبية": +document.getElementById('genetics').value,
+          "اللغة الإنجليزية 2": +document.getElementById('eng2').value,
+          "الفيزيولوجيا الطبية": +document.getElementById('physiology').value,
+          "الإحصاء الطبي": +document.getElementById('statistics').value
+        }
+      };
+      const bac = +document.getElementById('bac').value;
+      const bacPercent = (bac / 2400) * 100;
+      let avg1 = 0, avg2 = 0;
+      Object.values(subjects["الفصل الأول"]).forEach(v => avg1 += v);
+      avg1 /= 5;
+      Object.values(subjects["الفصل الثاني"]).forEach(v => avg2 += v);
+      avg2 /= 5;
+
+      const finalScore = (avg1 * 0.3) + (avg2 * 0.3) + (bacPercent * 0.4);
+      window.finalScore = finalScore;
+
+      let html = `<h2>📋 بطاقة الطالب</h2>
+        <p><strong>الاسم:</strong> ${name}</p>
+        <p><strong>الجامعة:</strong> ${university}</p>
+        <p><strong>الرقم الامتحاني:</strong> ${examId}</p>`;
+
+      for (const term in subjects) {
+        html += `<h3>${term}</h3><table><tr><th>المادة</th><th>الدرجة</th><th>كتابة</th><th>النتيجة</th></tr>`;
+        for (const subject in subjects[term]) {
+          const score = subjects[term][subject];
+          html += `<tr>
+            <td>${subject}</td>
+            <td>${score}</td>
+            <td>${toArabicWords(score)}</td>
+            <td style="color:${score >= 60 ? '#00ff99' : '#ff4444'}">${getStatus(score)}</td>
+          </tr>`;
+        }
+        html += `</table>`;
+      }
+
+      html += `
+        <h3>🌟 معدل البكالوريا: ${bacPercent.toFixed(2)}% (${toArabicWords(Math.round(bacPercent))})</h3>
+        <h3>🧠 معدل الفصل الأول: ${avg1.toFixed(2)}%</h3>
+        <h3>🧠 معدل الفصل الثاني: ${avg2.toFixed(2)}%</h3>
+        <div style="margin-top:20px; padding:15px; border:2px dashed #b38aff; background-color:#220033; border-radius:10px;">
+          <h2 style="color:#b38aff;">⚡ معدل الفرز النهائي: ${finalScore.toFixed(2)}% (${toArabicWords(Math.round(finalScore))})</h2>
+        </div>
+        <p style="text-align:center; margin-top:20px; font-size:18px; color:#caa9ff;">
+          🧙‍♂️ لقد اجتزت بوابة الفرز يا ${name}، والنجاح ينتظرك في عالم الطب!
+        </p>
+      `;
+
+      document.getElementById('output').style.display = 'block';
+      document.getElementById('output').innerHTML = html;
+      document.getElementById('matchBtn').style.display = 'block';
+      document.getElementById('output').style.display = 'block';
+      document.getElementById('output').innerHTML = html;
+      document.getElementById('matchBtn').style.display = 'block';
+    }
+
+    function showMatch() {
+      document.getElementById("matchSection").style.display = "block";
+    }
+
+    const options = [
+      { name: "الطب البشري (عام) - دمشق", score: 92.83 },
+      { name: "الطب البشري (عام) - اللاذقية", score: 90.54 },
+      { name: "الطب البشري (عام) - حمص", score: 88.536 },
+      { name: "الطب البشري (عام) - حلب", score: 88.816 },
+      { name: "الطب البشري (عام) - حماه", score: 90.76 },
+      { name: "الطب البشري (موازي) - دمشق", score: 90.953 },
+      { name: "الطب البشري (موازي) - اللاذقية", score: 88.94 },
+      { name: "الطب البشري (موازي) - حمص", score: 87.166 },
+      { name: "الطب البشري (موازي) - حلب", score: 86.426 },
+      { name: "الطب البشري (موازي) - حماه", score: 87.633 },
+      { name: "الطب البشري (ملتزم) - حمص", score: 80 },
+      { name: "الطب البشري (ملتزم) - اللاذقية", score: 80 },
+      { name: "طب الأسنان (عام) - دمشق", score: 85.63 },
+      { name: "طب الأسنان (عام) - اللاذقية", score: 84.17 },
+      { name: "طب الأسنان (موازي) - دمشق", score: 84.06 },
+      { name: "طب الأسنان (موازي) - اللاذقية", score: 82.49 },
+      { name: "طب الأسنان (عام) - حمص", score: 81.92 },
+      { name: "طب الأسنان (عام) - حماه", score: 80.293 },
+      { name: "طب الأسنان (عام) - طرطوس", score: 84.06 },
+      { name: "طب الأسنان (عام) - حلب", score: 82.49 },
+      { name: "طب الأسنان (موازي) - حمص", score: 79.42 },
+      { name: "طب الأسنان (موازي) - حلب", score: 83.253 },
+      { name: "طب الأسنان (موازي) - حماه", score: 78.19 },
+      { name: "طب الأسنان (موازي) - طرطوس", score: 80.736 },
+      { name: "الصيدلة (عام) - دمشق", score: 78.056 },
+      { name: "الصيدلة (عام) - اللاذقية", score: 74.826 },
+      { name: "الصيدلة (عام) - حمص", score: 68.15 },
+      { name: "الصيدلة (عام) - حلب", score: 70.643 },
+      { name: "الصيدلة (عام) - حماه", score: 71.13 },
+      { name: "الصيدلة (عام) - طرطوس", score: 77.05 },
+      { name: "الصيدلة (موازي) - دمشق", score: 69.77 },
+      { name: "الصيدلة (موازي) - اللاذقية", score: 66.853 },
+      { name: "الصيدلة (موازي) - طرطوس", score: 67.796 }
+    ];
+
+    const selects = ["r1", "r2", "r3", "r4", "r5"];
+    selects.forEach(id => {
+      const select = document.getElementById(id);
+      options.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.name;
+        o.textContent = opt.name;
+        select.appendChild(o);
+      });
+    });
+
+    function match() {
+      const score = window.finalScore;
+      const choices = selects.map(id => document.getElementById(id).value);
+      const accepted = choices.find(choice => {
+        const found = options.find(o => o.name === choice);
+        return found && score >= found.score;
+      });
+
+      const output = document.getElementById("matchOutput");
+      output.style.display = "block";
+
+      if (accepted) {
+        const found = options.find(o => o.name === accepted);
+        output.innerHTML = `
+          <h2>🎉 تم قبولك في:</h2>
+          <table>
+            <tr><th>الرغبة المقبولة</th><td>${accepted}</td></tr>
+            <tr><th>الحد الأدنى</th><td>${found.score.toFixed(2)}%</td></tr>
+            <tr><th>معدلك</th><td>${score.toFixed(2)}%</td></tr>
+          </table>
+          <p style="color:#00ff99; text-align:center; font-size:18px;">
+            مبروك يا ${document.getElementById('name').value}! لقد تم فرزك حسب رغبتك ومعدلك بنجاح.
+          </p>
+        `;
+      } else {
+        output.innerHTML = `
+          <h2>😢 للأسف</h2>
+          <p>لم يتم قبولك في أي من الرغبات المختارة حسب المعدل المدخل (${score.toFixed(2)}%).</p>
+          <p style="color:#ff4444; text-align:center;">يرجى إعادة ترتيب الرغبات أو مراجعة المعدل.</p>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
